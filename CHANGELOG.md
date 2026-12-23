@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Optional `safe_speed_wheel_limit` parameter (m/s). When it is greater than zero, safe mode
+  caps the fastest wheel at this speed and keeps the commanded curvature, instead of scaling
+  every velocity command by `safe_speed_scale`.
+
+### Compatibility
+- Without `safe_speed_wheel_limit` (or with a value <= 0) safe mode behaves as before.
+
 ## [v1.4.0] - 2026-11-16
 
 ### Changed
