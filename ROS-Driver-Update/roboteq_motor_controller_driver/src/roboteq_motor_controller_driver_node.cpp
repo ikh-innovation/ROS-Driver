@@ -693,11 +693,23 @@ void RoboteqDriver::skid_steering_vel_callback(const geometry_msgs::Twist &msg)
 		safe_speed_scale = 0.6;
 	}
 
+	// Optional wheel speed limit (m/s) for safe mode. When it is set, safe mode caps the
+	// fastest wheel at this speed instead of scaling every command, so commands that are
+	// already slow (e.g. docking) are not slowed down further.
+	double safe_speed_wheel_limit = 0.0;
+	if (!nh_.getParamCached("safe_speed_wheel_limit", safe_speed_wheel_limit))
+	{
+		safe_speed_wheel_limit = 0.0;
+	}
+	const bool use_wheel_limit = safe_speed && safe_speed_wheel_limit > 0.0;
+
 	if (safe_speed){
 		ROS_WARN_STREAM("Robot Speed in safe Mode!");
-		a = safe_speed_scale;
-		if ( a>1.0 || a<0.0){
-			a = 0.6;
+		if (!use_wheel_limit){
+			a = safe_speed_scale;
+			if ( a>1.0 || a<0.0){
+				a = 0.6;
+			}
 		}
 	}
 	
@@ -717,6 +729,18 @@ void RoboteqDriver::skid_steering_vel_callback(const geometry_msgs::Twist &msg)
 	// wheel speed (m/s)
 	double right_speed = vx - track_width * vw / 2.0;
 	double left_speed = vx + track_width * vw / 2.0;
+
+	if (use_wheel_limit)
+	{
+		// Same factor on both wheels, so the commanded curvature is kept
+		const double fastest_wheel = std::max(fabs(right_speed), fabs(left_speed));
+		if (fastest_wheel > safe_speed_wheel_limit)
+		{
+			const double k = safe_speed_wheel_limit / fastest_wheel;
+			right_speed = k * right_speed;
+			left_speed = k * left_speed;
+		}
+	}
 
 	double right_speed_cr;
 	double left_speed_cr;

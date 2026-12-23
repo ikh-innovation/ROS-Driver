@@ -12,6 +12,9 @@ wheel_circumference: 1.162389 # D:37cm
 
 # Safe speed scaling factor
 safe_speed_scale: 0.6
+# Optional safe speed wheel limit in m/s. When > 0, safe mode caps the fastest wheel at this
+# speed instead of applying safe_speed_scale, so commands already below it are not changed.
+# safe_speed_wheel_limit: 0.2
 
 frequencyH : 50   #higher frequency (value is in ms)
 
